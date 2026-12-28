@@ -63,3 +63,9 @@ After committing and pushing a change to this repository, refresh any running mi
 ```http
 POST http://localhost:<service-port>/actuator/refresh
 ```
+
+> **Production Remark — Automating Config Updates:**  
+> Instead of manually calling `/actuator/refresh` on every microservice instance, this setup can be automated in production via:
+> - **Spring Cloud Bus (`RabbitMQ` / `Kafka`):** A single `POST /actuator/busrefresh` refreshes all microservices simultaneously.
+> - **GitHub Webhook + Spring Cloud Config Monitor + Spring Cloud Bus:** Pushing a commit to this repository automatically notifies `config-service` (`POST /monitor`), which detects the changed `.properties` files and broadcasts targeted refresh events over the Bus to only the affected services.
+> - **Scheduled `ContextRefresher` Polling:** Periodic client-side refresh (`@Scheduled`) when running without a message broker.
