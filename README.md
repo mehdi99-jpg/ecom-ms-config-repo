@@ -22,15 +22,20 @@ Separating configuration from application source code follows microservices best
 | File | Scope | Description |
 | :--- | :--- | :--- |
 | `application.properties` | **Global (all services)** | Shared default parameters inherited by every microservice (`global.params.*`). |
-| `customer-service.properties` | `customer-service` (`default`) | H2 database (`customers-db`), JPA/SQL, Eureka discovery, Actuator, colored logging, and default `customer.params`. |
+| `customer-service.properties` | `customer-service` (`default`) | H2 database (`customers-db`), JPA/SQL, Eureka discovery, **MCP Streamable HTTP Server (`spring.ai.mcp.server.protocol=streamable`)**, Actuator, colored logging, and default `customer.params`. |
 | `customer-service-dev.properties` | `customer-service` (`dev`) | Development profile overrides (`customer.params.x=88`, `customer.params.y=99`). |
 | `customer-service-prod.properties` | `customer-service` (`prod`) | Production profile overrides (`customer.params.x=33`, `customer.params.y=44`). |
-| `inventory-service.properties` | `inventory-service` (`default`) | H2 database (`products-db`), JPA/SQL, Eureka discovery, Actuator, and colored logging. |
+| `inventory-service.properties` | `inventory-service` (`default`) | H2 database (`products-db`), JPA/SQL, Eureka discovery, **MCP Streamable HTTP Server (`streamable`)**, Actuator, and colored logging. |
 | `inventory-service-dev.properties` | `inventory-service` (`dev`) | Development overrides (`DEBUG` logging, H2 console & SQL logging enabled). |
 | `inventory-service-prod.properties` | `inventory-service` (`prod`) | Production overrides (`INFO` logging, H2 console & SQL disabled, restricted Actuator endpoints). |
-| `billing-service.properties` | `billing-service` (`default`) | H2 database (`billing-db`), Eureka discovery, Actuator health details, Resilience4J (CircuitBreaker, Retry, RateLimiter, Bulkhead, TimeLimiter), OpenFeign timeouts, and colored logging. |
+| `billing-service.properties` | `billing-service` (`default`) | H2 database (`billing-db`), Eureka discovery, **MCP Streamable HTTP Server (`streamable`)**, Actuator health details, Resilience4J (CircuitBreaker, Retry, RateLimiter, Bulkhead, TimeLimiter), OpenFeign timeouts, and colored logging. |
 | `billing-service-dev.properties` | `billing-service` (`dev`) | Development overrides (`DEBUG` logging, smaller Resilience4J thresholds for local testing). |
 | `billing-service-prod.properties` | `billing-service` (`prod`) | Production overrides (`INFO` logging, H2 console disabled, restricted health details, production Resilience4J limits). |
+| `ecom-bot.properties` | `ecom-bot` (`default`) | Local Ollama (`http://localhost:11434`, `qwen2.5:7b`), MCP Client Streamable HTTP connections (`8081`, `8082`, `8083`), safe bot token placeholders (`${ECOM_DISCORD_BOT_TOKEN:}`, `ecom.telegram.token=${ECOM_TELEGRAM_BOT_TOKEN:}`), Discord `MESSAGE_CONTENT` intent, Eureka discovery, Actuator, and colored logging. |
+| `ecom-bot-dev.properties` | `ecom-bot` (`dev`) | Development overrides (`temperature=0.7`, `DEBUG` logging for `net.mhyndi.ecombot`). |
+| `ecom-bot-prod.properties` | `ecom-bot` (`prod`) | Production overrides (deterministic `temperature=0.2`, `INFO` logging, restricted Actuator endpoints). |
+
+> **Security Note (Secrets Hygiene):** Discord and Telegram bot tokens are **never** hardcoded in this repository. Only placeholder references (`${ECOM_DISCORD_BOT_TOKEN:}` and `${ECOM_TELEGRAM_BOT_TOKEN:}`) are stored here; real tokens are injected at runtime from a local gitignored `ecom-bot/.env` file or OS environment variables.
 
 ---
 
@@ -55,6 +60,7 @@ spring.config.import=optional:configserver:http://localhost:9999
 - Customer Service: `GET http://localhost:9999/customer-service/{default|dev|prod}`
 - Inventory Service: `GET http://localhost:9999/inventory-service/{default|dev|prod}`
 - Billing Service: `GET http://localhost:9999/billing-service/{default|dev|prod}`
+- AI Agent (`ecom-bot`): `GET http://localhost:9999/ecom-bot/{default|dev|prod}`
 
 ### Live Configuration Refresh
 
